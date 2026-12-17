@@ -20,6 +20,7 @@ import { Button } from '../../components/ui/Button.jsx';
 import { CancelTokenModal, CancellationsPanel } from '../../components/desk/Cancellations.jsx';
 import { SplitPaymentModal } from '../../components/payment/SplitPaymentModal.jsx';
 import { token as fmtToken } from '../../lib/format.js';
+import { asList } from '../../lib/list.js';
 
 export default function ReceptionQueueView() {
   const { data: doctors } = useApi('/api/doctors');
@@ -35,7 +36,7 @@ export default function ReceptionQueueView() {
   // An app-booked token whose fee is being taken at the desk.
   const [paying, setPaying] = useState(null);
   const [payBusy, setPayBusy] = useState(false);
-  const payFee = paying ? (doctors?.find((d) => d._id === doctorId)?.fees?.[paying.visitType || 'fresh'] ?? 0) : 0;
+  const payFee = paying ? (asList(doctors).find((d) => d._id === doctorId)?.fees?.[paying.visitType || 'fresh'] ?? 0) : 0;
 
   const collectFor = async (payment) => {
     setPayBusy(true);
@@ -71,7 +72,7 @@ export default function ReceptionQueueView() {
    * normal state.
    */
   const toggleBooking = async (isOpen) => {
-    const name = doctors?.find((d) => d._id === doctorId)?.name || 'this doctor';
+    const name = asList(doctors).find((d) => d._id === doctorId)?.name || 'this doctor';
     if (!isOpen) {
       const ok = await confirm({
         title: 'Close online bookings?',

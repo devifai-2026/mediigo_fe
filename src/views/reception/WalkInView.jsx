@@ -49,7 +49,7 @@ export default function WalkInView() {
   // A doctor registering at their own desk is almost always registering for
   // themselves, so their name is the starting choice.
   useEffect(() => {
-    if (!doctorId && role === ROLES.DOCTOR && user?.doctorId && doctors?.some((d) => d._id === user.doctorId)) {
+    if (!doctorId && role === ROLES.DOCTOR && user?.doctorId && asList(doctors).some((d) => d._id === user.doctorId)) {
       setDoctorId(user.doctorId);
     }
   }, [doctors, doctorId, role, user?.doctorId]);

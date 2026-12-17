@@ -120,7 +120,7 @@ export default function AnalyticsView() {
   const footfallView = view === 'FOOTFALL';
   const combinedView = view === 'COMBINED';
   const refreshAll = () => { refreshMoney(); refetchFootfall(); };
-  const doctorName = doctors?.find((d) => d._id === doctorId)?.name;
+  const doctorName = asList(doctors).find((d) => d._id === doctorId)?.name;
 
   return (
     <div className="space-y-5">
