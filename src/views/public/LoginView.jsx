@@ -103,8 +103,8 @@ export default function LoginView({ audience }) {
     setBusy(true);
     try {
       const user = await verifyOtp({ phone, otp: code || otp, name: name || undefined, purpose: otpPurpose });
-      toast.success(`Welcome, ${user.name}`);
-      goHome(user.role);
+      toast.success(`Welcome${user?.name ? `, ${user.name}` : ''}`);
+      goHome(user?.role);
     } catch (err) {
       toast.error(err.message);
       setOtp('');
@@ -139,8 +139,8 @@ export default function LoginView({ audience }) {
         setHint(`Two-factor is enabled for your role. Code sent to ${res.phone}`);
         toast.push('Enter the code sent on WhatsApp');
       } else {
-        toast.success(`Welcome, ${res.user.name}`);
-        goHome(res.user.role);
+        toast.success(`Welcome${res.user?.name ? `, ${res.user.name}` : ''}`);
+        goHome(res.user?.role);
       }
     } catch (err) {
       toast.error(err.message);

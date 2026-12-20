@@ -7,12 +7,14 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint src",
+    "lint": "eslint src server.js seo.js scripts",
     "dev:clinic": "VITE_PORTAL=clinic vite",
     "dev:district": "VITE_PORTAL=district vite",
     "dev:super": "VITE_PORTAL=super vite",
     "dev:all": "concurrently -n clinic,district,super -c cyan,yellow,magenta \"npm:dev:clinic\" \"npm:dev:district\" \"npm:dev:super\"",
-    "start": "node server.js"
+    "start": "node server.js",
+    "check": "node scripts/check-unsafe-lists.mjs",
+    "verify": "npm run check && npm run lint && vite build"
   },
   "dependencies": {
     "axios": "^1.7.7",
@@ -30,9 +32,14 @@
     "socket.io-client": "^4.8.1"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.1",
     "@vitejs/plugin-react": "^4.3.3",
     "autoprefixer": "^10.4.20",
     "concurrently": "^9.2.4",
+    "eslint": "^9.39.1",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.4.0",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.15",
     "vite": "^7.3.6"

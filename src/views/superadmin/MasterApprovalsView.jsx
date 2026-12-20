@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useConsole } from '../../context/AdminConsoleContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useConfirm } from '../../context/ConfirmContext.jsx';
-import { api } from '../../lib/api.js';
+import { api, unwrap } from '../../lib/api.js';
 import { AdminPageHeader } from '../../components/superadmin/AdminKpi.jsx';
 import { inr } from '../../lib/format.js';
 import { CredentialsModal } from '../../components/onboarding/CredentialsModal.jsx';
@@ -26,7 +26,7 @@ export default function MasterApprovalsView() {
       const r = await api.post(`/api/admin/submissions/${c.id}/approve`, { trialDays, ...(password ? { password } : {}) });
       toast.success('Clinic approved and published');
       setApproving(null);
-      if (r.data?.data?.credentials?.length) setIssued(r.data.data);
+      if (unwrap(r)?.credentials?.length) setIssued(unwrap(r));
       refetch();
     } catch (e) {
       toast.error(e.message);

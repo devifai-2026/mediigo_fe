@@ -75,11 +75,13 @@ export default function PharmacyView({ view }) {
 
   // Live: a new pad lands at the top of the queue with a chime.
   useSocketEvent(EVENTS.PHARMACY_RX_NEW, ({ prescription: rx }) => {
+    if (!rx?._id) return;
     setData((d) => {
-      if (!d) return d;
-      const pending = d.pending + 1;
-      if (view !== 'PENDING' || q || date || d.items.some((r) => r._id === rx._id)) return { ...d, pending };
-      return { ...d, pending, items: [rx, ...d.items] };
+      if (!d || typeof d !== 'object') return d;
+      const items = asList(d.items);
+      const pending = (Number(d.pending) || 0) + 1;
+      if (view !== 'PENDING' || q || date || items.some((r) => r._id === rx._id)) return { ...d, pending };
+      return { ...d, pending, items: [rx, ...items] };
     });
     chime();
     toast.push(`New prescription · ${rx.patientSnapshot?.name} (${rx.doctorSnapshot?.name})`);
@@ -90,11 +92,12 @@ export default function PharmacyView({ view }) {
 
   const onUpdated = (rx) => {
     setData((d) => {
-      if (!d) return d;
-      const stillHere = (view === 'PENDING') === (rx.pharmacy.status === PHARMACY_STATUS.PENDING);
-      const list = stillHere ? d.items.map((r) => (r._id === rx._id ? rx : r)) : d.items.filter((r) => r._id !== rx._id);
-      const delta = rx.pharmacy.status === PHARMACY_STATUS.PENDING ? 1 : -1;
-      return { ...d, items: list, pending: Math.max(0, d.pending + delta) };
+      if (!d || typeof d !== 'object' || !rx?._id) return d;
+      const items = asList(d.items);
+      const stillHere = (view === 'PENDING') === (rx.pharmacy?.status === PHARMACY_STATUS.PENDING);
+      const list = stillHere ? items.map((r) => (r._id === rx._id ? rx : r)) : items.filter((r) => r._id !== rx._id);
+      const delta = rx.pharmacy?.status === PHARMACY_STATUS.PENDING ? 1 : -1;
+      return { ...d, items: list, pending: Math.max(0, (Number(d.pending) || 0) + delta) };
     });
   };
 
@@ -197,7 +200,7 @@ function DispensePanel({ rx, onUpdated, onPrint, toast }) {
   const p = rx.pharmacy;
   const pending = p.status === PHARMACY_STATUS.PENDING;
   // Ticked = handed over. Starts all ticked: most pads are filled in full.
-  const [given, setGiven] = useState(() => new Set(rx.medicines.map((m) => m.name).filter((n) => !p.unavailable?.includes(n))));
+  const [given, setGiven] = useState(() => new Set(asList(rx.medicines).map((m) => m.name).filter((n) => !asList(p.unavailable).includes(n))));
   const [note, setNote] = useState(p.note || '');
   const [busy, setBusy] = useState(false);
 

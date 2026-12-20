@@ -67,9 +67,9 @@ export default function SignupView() {
         password: method === 'password' ? form.password : undefined,
       });
       if (!isNew) {
-        toast.success(`Welcome back, ${user.name} — this number already had an account, so we signed you in`);
+        toast.success(`Welcome back${user?.name ? `, ${user.name}` : ''} — this number already had an account, so we signed you in`);
       } else {
-        toast.success(`Account created. Welcome, ${user.name}!`);
+        toast.success(`Account created. Welcome${user?.name ? `, ${user.name}` : ''}!`);
       }
       if (method === 'password' && !passwordSet) {
         toast.push('Your existing password is unchanged. You can change it from your account.');

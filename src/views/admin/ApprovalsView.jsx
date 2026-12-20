@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useApi } from '../../hooks/useApi.js';
 import { useToast } from '../../context/ToastContext.jsx';
-import { api } from '../../lib/api.js';
+import { api, unwrap } from '../../lib/api.js';
 import { Button } from '../../components/ui/Button.jsx';
 import { Modal } from '../../components/ui/Modal.jsx';
 import { Field, Textarea } from '../../components/ui/Field.jsx';
@@ -36,7 +36,7 @@ export default function ApprovalsView() {
       toast.success(`Approved and published${trialNote}`);
       setApproving(null);
       // Every login it created, with the one-time passwords to hand over.
-      if (r.data?.data?.credentials?.length) setIssued(r.data.data);
+      if (unwrap(r)?.credentials?.length) setIssued(unwrap(r));
       refetch();
     } catch (e) {
       toast.error(e.message);

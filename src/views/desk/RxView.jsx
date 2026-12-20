@@ -141,7 +141,7 @@ export default function RxView() {
   };
 
   // Photos already on the selected patient's visit, from the same lookup.
-  const visitPhotos = asList(history?.visits?.find((v) => v.tokenId === patient?.tokenId)?.photos);
+  const visitPhotos = asList(asList(history?.visits).find((v) => v.tokenId === patient?.tokenId)?.photos);
 
   const [printing, setPrinting] = useState(null);
   const [viewing, setViewing] = useState(null);

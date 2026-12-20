@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import clsx from 'clsx';
-import { api } from '../../lib/api.js';
+import { api, unwrap } from '../../lib/api.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { PhotoField } from '../ui/PhotoCropper.jsx';
 import { Modal } from '../ui/Modal.jsx';
@@ -41,7 +41,7 @@ export function DoctorProfile({ doctor, clinic, open, onClose, onChanged }) {
     let live = true;
     setReg(null);
     api.get(`/api/doctors/${doctor.id}`)
-      .then((r) => { if (live) setReg(toProfileForm(r.data?.data)); })
+      .then((r) => { if (live) setReg(toProfileForm(unwrap(r))); })
       // The public read refuses doctors at clinics that are not active; fall
       // back to the number the console already has.
       .catch(() => { if (live) setReg({ ...BLANK_PROFILE, councilRegNo: doctor.regNo || '' }); });
@@ -58,7 +58,7 @@ export function DoctorProfile({ doctor, clinic, open, onClose, onChanged }) {
       // Let the browser set the multipart boundary; forcing a Content-Type here
       // omits it and the server rejects the body.
       const res = await api.put(`/api/doctors/${doctor.id}/photo`, body, { headers: { 'Content-Type': undefined } });
-      setPhotoUrl(res.data?.data?.photo?.url ?? null);
+      setPhotoUrl(unwrap(res)?.photo?.url ?? null);
       toast.success('Photo updated');
       onChanged?.();
     } catch (e) { toast.error(e.message); } finally { setPhotoBusy(false); }

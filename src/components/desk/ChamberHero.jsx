@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import clsx from 'clsx';
 import { inr, phone, token } from '../../lib/format.js';
 import { patientLine } from './deskFormat.js';
+import { asList } from '../../lib/list.js';
 
 /** mm:ss since `since`, ticking once a second; h:mm:ss past the hour. */
 function useElapsed(since) {
@@ -53,7 +54,7 @@ export function ChamberHero({
   footer,
 }) {
   const elapsed = useElapsed(current?.enteredChamberAt);
-  const nextUp = s?.tokens?.find((t) => t.status === 'WAITING');
+  const nextUp = asList(s?.tokens).find((t) => t.status === 'WAITING');
   const onBreak = Boolean(s?.session?.isOnBreak);
   const noOne = !current;
 

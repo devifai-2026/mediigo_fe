@@ -8,3 +8,6 @@
  * not an array reads as empty instead.
  */
 export const asList = (v) => (Array.isArray(v) ? v : []);
+
+/** A value that should be a plain object, or null. Arrays and strings are not objects here. */
+export const asObject = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);

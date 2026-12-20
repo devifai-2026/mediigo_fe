@@ -16,6 +16,7 @@ import { CancellationsPanel } from '../../components/desk/Cancellations.jsx';
 import { ChamberHero } from '../../components/desk/ChamberHero.jsx';
 import { AudioUnlockBanner, DeskStats, SkippedPanel, DeskRoster } from '../../components/desk/DeskPanels.jsx';
 import { RefreshButton } from '../../components/desk/ui.jsx';
+import { asList } from '../../lib/list.js';
 
 export default function DoctorChamberView() {
   const { user } = useAuth();
@@ -42,12 +43,12 @@ export default function DoctorChamberView() {
     toast.warn(`${token(p.tokenNumber)} ${p.patientName} cancelled by ${who}${p.reason ? ` — ${p.reason}` : ''}`, { duration: 9000, key: `cancel-${p.tokenId}` });
   });
 
-  const current = s?.tokens?.find((t) => t.status === 'IN_CHAMBER');
+  const current = asList(s?.tokens).find((t) => t.status === 'IN_CHAMBER');
   // The server states this outright rather than leaving each client to infer
   // it from an absent IN_CHAMBER row.
   const hasCalled = s?.chamberState === 'DONE';
 
-  const nextUp = s?.tokens?.find((t) => t.status === 'WAITING');
+  const nextUp = asList(s?.tokens).find((t) => t.status === 'WAITING');
 
   /**
    * Finish the patient inside: the outcome (and any follow-up) is asked in

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { api } from '../lib/api.js';
+import { api, unwrap } from '../lib/api.js';
 import { token } from '../lib/format.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { useReleaseFollowUp } from './useReleaseFollowUp.js';
@@ -32,7 +32,7 @@ export function useDeskActions(doctorId, refetch) {
 
   const callNext = (payload) => act(async () => {
     const r = await api.post(`/api/queue/${doctorId}/call-next`, payload);
-    const { called, completed } = r.data?.data ?? {};
+    const { called, completed } = unwrap(r) ?? {};
     toast.success(called
       ? `Called ${token(called.tokenNumber)}`
       : `${completed ? `${token(completed.tokenNumber)} complete — ` : ''}no one left waiting`);
@@ -61,7 +61,7 @@ export function useDeskActions(doctorId, refetch) {
   /** Bring a completed patient back: into the chamber if free, else next in line. */
   const recallCompleted = (t) => act(async () => {
     const r = await api.post(`/api/queue/tokens/${t.tokenId}/recall-completed`);
-    const into = r.data?.data?.status === 'IN_CHAMBER';
+    const into = unwrap(r)?.status === 'IN_CHAMBER';
     toast.success(into ? `${token(t.tokenNumber)} recalled into the chamber` : `${token(t.tokenNumber)} recalled — next in line after the current patient`);
     return r;
   });

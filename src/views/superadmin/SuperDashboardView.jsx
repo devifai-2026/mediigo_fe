@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import clsx from 'clsx';
 import { useConsole } from '../../context/AdminConsoleContext.jsx';
@@ -8,6 +8,8 @@ import {
   OnboardingTrendChart, RevenueBreakdownChart, AgentPerformanceChart, SpecialtyDistributionChart,
 } from '../../components/superadmin/AdminCharts.jsx';
 import { DeskCard, Pill, Segmented, SectionHead, EmptyNote } from '../../components/desk/ui.jsx';
+import { LoadError } from '../../components/ui/LoadError.jsx';
+import { normalizeNetwork } from '../../lib/network.js';
 import { DateRangePicker, PRESETS, isoToday, presetOf, rangeLabel } from '../../components/desk/DateRangePicker.jsx';
 import { inr } from '../../lib/format.js';
 
@@ -39,7 +41,8 @@ function Meter({ label, value, max, display, tone = 'bg-mg-blue' }) {
 export default function SuperDashboardView() {
   const { metrics: m, charts, agents, clinics, refetch, loading, live } = useConsole();
   const [range, setRange] = useState(() => ({ from: isoToday(), to: isoToday() }));
-  const { data: net, loading: netLoading, refetch: refetchNet } = useApi(`/api/superadmin/network?from=${range.from}&to=${range.to}`);
+  const { data: rawNet, loading: netLoading, error: netError, refetch: refetchNet } = useApi(`/api/superadmin/network?from=${range.from}&to=${range.to}`);
+  const net = useMemo(() => normalizeNetwork(rawNet), [rawNet]);
   const when = rangeLabel(range);
   const t = net?.totals;
 
@@ -86,7 +89,7 @@ export default function SuperDashboardView() {
             subtitle={net?.days > 1 ? `Collections and patients seen · ${when}` : `How patients paid · ${when}`}
             right={<Pill tone="blue">{t?.clinicsWithActivity ?? 0} of {t?.activeClinics ?? 0} clinics active</Pill>}
           />
-          {!net ? <div className="h-48 rounded-lg bg-slate-50 animate-pulse" /> : net.days > 1 ? (
+          {!net ? (netError ? <LoadError error={netError} onRetry={refetchNet} /> : <div className="h-48 rounded-lg bg-slate-50 animate-pulse" />) : net.days > 1 ? (
             net.series.length ? (
               <div className="space-y-2.5 max-h-72 overflow-y-auto custom-scrollbar pr-1">
                 {net.series.map((r) => (
@@ -162,7 +165,7 @@ export default function SuperDashboardView() {
             right={<Link to="/super/financials" className="text-xs font-medium text-mg-blue hover:underline">Full financial audit</Link>}
           />
         </div>
-        {!net ? <div className="h-40 animate-pulse bg-slate-50" /> : !net.byClinic.length ? (
+        {!net ? (netError ? <LoadError error={netError} onRetry={refetchNet} /> : <div className="h-40 animate-pulse bg-slate-50" />) : !net.byClinic.length ? (
           <EmptyNote icon="fa-hospital" title="No clinics yet" />
         ) : (
           <div className="overflow-x-auto custom-scrollbar">

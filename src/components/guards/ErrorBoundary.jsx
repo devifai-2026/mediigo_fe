@@ -42,13 +42,24 @@ export class ErrorBoundary extends Component {
           <pre className="text-left text-[11px] text-rose-700 bg-rose-50 border border-rose-100 rounded-lg p-3 whitespace-pre-wrap break-words">
             {String(error?.message || error)}
           </pre>
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className="h-10 px-4 rounded-lg bg-mg-teal hover:bg-mg-tealDark text-white text-sm font-semibold"
-          >
-            Reload
-          </button>
+          <div className="flex justify-center gap-2">
+            {/* Re-render in place first: most crashes here were one bad
+                response, and the next render fetches again. */}
+            <button
+              type="button"
+              onClick={() => this.setState({ error: null })}
+              className="h-10 px-4 rounded-lg border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50"
+            >
+              Try again
+            </button>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="h-10 px-4 rounded-lg bg-mg-teal hover:bg-mg-tealDark text-white text-sm font-semibold"
+            >
+              Reload
+            </button>
+          </div>
         </div>
       </div>
     );

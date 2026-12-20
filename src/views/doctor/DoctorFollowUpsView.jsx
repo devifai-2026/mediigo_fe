@@ -13,6 +13,7 @@ import {
   FOLLOWUP_STATUS, followUpBadge, longDate, replyBy, SHIFT_LABEL, t12,
 } from '../../lib/followUps.js';
 import { asList } from '../../lib/list.js';
+import { LoadError } from '../../components/ui/LoadError.jsx';
 
 /**
  * Every follow-up this doctor has booked from today on, sorted by what needs
@@ -29,7 +30,7 @@ const TABS = [
 export default function DoctorFollowUpsView() {
   const { user } = useAuth();
   const doctorId = user?.doctorId;
-  const { data, loading, refetch } = useApi(doctorId ? `/api/queue/${doctorId}/followups` : null);
+  const { data, loading, error, refetch } = useApi(doctorId ? `/api/queue/${doctorId}/followups` : null);
   const release = useReleaseFollowUp();
   const [tab, setTab] = useState(null);
 
@@ -50,6 +51,8 @@ export default function DoctorFollowUpsView() {
   const onRelease = async (r) => {
     if (await release(r)) refetch();
   };
+
+  if (error && !data) return <LoadError error={error} onRetry={refetch} />;
 
   return (
     <div className="space-y-5">

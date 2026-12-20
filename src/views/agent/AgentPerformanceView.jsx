@@ -5,6 +5,8 @@ import { inr } from '../../lib/format.js';
 import { DeskCard, EmptyNote, PageHeader, Pill, SectionHead, StatTile } from '../../components/desk/ui.jsx';
 import { OUTCOMES } from '../../components/agent/LeadModals.jsx';
 import { span, hoursLabel } from './approvalStatus.js';
+import { asList } from '../../lib/list.js';
+import { LoadError } from '../../components/ui/LoadError.jsx';
 
 const thisMonth = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()).slice(0, 7);
 const shiftMonth = (m, d) => {
@@ -33,12 +35,14 @@ function FunnelRow({ label, value, max, tone, note }) {
  */
 export default function AgentPerformanceView() {
   const [month, setMonth] = useState(thisMonth);
-  const { data: p, loading } = useApi(`/api/onboarding/performance?month=${month}`);
+  const { data: p, loading, error, refetch } = useApi(`/api/onboarding/performance?month=${month}`);
   const isCurrent = month === thisMonth();
 
   const o = p?.onboarding;
   const f = p?.field;
-  const maxTrend = p ? Math.max(1, ...p.trend.map((t) => Math.max(t.submitted, t.approved))) : 1;
+  const maxTrend = p ? Math.max(1, ...asList(p.trend).map((t) => Math.max(t.submitted, t.approved))) : 1;
+
+  if (error && !p) return <LoadError error={error} onRetry={refetch} />;
 
   return (
     <div className="space-y-5">
@@ -143,7 +147,7 @@ export default function AgentPerformanceView() {
             <DeskCard className="p-4 sm:p-5 space-y-4">
               <SectionHead title="Last 6 Months" subtitle="Submitted vs approved, with visits logged" />
               <div className="flex items-end gap-3 h-44 pt-2">
-                {p.trend.map((t) => (
+                {asList(p.trend).map((t) => (
                   <div key={t.month} className="flex-1 flex flex-col items-center gap-1 min-w-0">
                     <div className="w-full flex items-end justify-center gap-1 h-32">
                       <div className="w-1/3 bg-mg-teal/70 rounded-t-md" style={{ height: `${(t.submitted / maxTrend) * 100}%` }} title={`${t.submitted} submitted`} />

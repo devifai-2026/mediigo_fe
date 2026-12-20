@@ -4,6 +4,7 @@ import { useToast } from '../../context/ToastContext.jsx';
 import { api } from '../../lib/api.js';
 import { Field, PasswordInput } from '../ui/Field.jsx';
 import { Icon } from '../ui/Icon.jsx';
+import { asList } from '../../lib/list.js';
 
 const BLANK = { current: '', next: '', confirm: '' };
 
@@ -53,7 +54,7 @@ export function PasswordSection() {
       // The server names the offending field; put the message on that input
       // rather than in a toast the person has to map back themselves.
       const details = err?.response?.data?.error?.details?.issues;
-      const onCurrent = details?.some((i) => String(i.path).includes('currentPassword'));
+      const onCurrent = asList(details).some((i) => String(i.path).includes('currentPassword'));
       if (onCurrent) setError({ current: msg }); else toast.error(msg);
     } finally {
       setBusy(false);

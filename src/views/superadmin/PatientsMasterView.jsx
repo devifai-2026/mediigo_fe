@@ -11,6 +11,7 @@ import { SkeletonRows } from '../../components/ui/Skeleton.jsx';
 import { FilterPills } from '../../components/ui/FilterPills.jsx';
 import { inr, phone as fmtPhone, shortDate, initials } from '../../lib/format.js';
 import { asList } from '../../lib/list.js';
+import { LoadError } from '../../components/ui/LoadError.jsx';
 
 /**
  * Patients Master — every patient the network has ever seen, with the graphs
@@ -82,7 +83,7 @@ export default function PatientsMasterView() {
     return p.toString();
   }, [filters]);
 
-  const { data: master, loading } = useApi(`/api/superadmin/patients?${qs}`);
+  const { data: master, loading, error: masterError, refetch: refetchMaster } = useApi(`/api/superadmin/patients?${qs}`);
   const { data: analytics } = useApi(`/api/superadmin/patients/analytics?${qs}`);
   const { data: options } = useApi('/api/superadmin/patients/filters');
 
@@ -316,6 +317,8 @@ export default function PatientsMasterView() {
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         {loading ? (
           <div className="p-4"><SkeletonRows rows={8} /></div>
+        ) : masterError && !master ? (
+          <LoadError error={masterError} onRetry={refetchMaster} className="m-4" />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">

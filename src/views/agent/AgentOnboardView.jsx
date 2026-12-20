@@ -11,6 +11,7 @@ import { MapPicker } from '../../components/onboarding/MapPicker.jsx';
 import { ClinicPhotosField } from '../../components/onboarding/ClinicPhotosField.jsx';
 import { DoctorCard } from '../../components/onboarding/DoctorCard.jsx';
 import { Badge, SectionTitle, StepTabs, W_INPUT, WField, WInput, WSection } from '../../components/onboarding/WizardUi.jsx';
+import { asList } from '../../lib/list.js';
 
 const STEPS = ['Clinic Infrastructure', 'OPD Timings & Rules', 'Doctor Profiles', 'Submitted'];
 
@@ -178,7 +179,7 @@ export default function AgentOnboardView() {
   // Anything but a list (an error page from a proxy, a cache's HTML) is a
   // failed load, not "no specialties" — the agent is told and can retry.
   const specialtiesFailed = !specialtiesLoading && !Array.isArray(specialtyList);
-  const lead = leads?.find((l) => l._id === leadId) ?? null;
+  const lead = asList(leads).find((l) => l._id === leadId) ?? null;
 
   const [draft] = useState(() => (leadId ? null : readDraft()));
   // Spread over BLANK so a draft saved before a field existed still has it.

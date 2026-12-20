@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import clsx from 'clsx';
 import { useApi } from '../../hooks/useApi.js';
 import { useToast } from '../../context/ToastContext.jsx';
-import { api } from '../../lib/api.js';
+import { api, unwrap } from '../../lib/api.js';
 import { Button } from '../../components/ui/Button.jsx';
 import { Field, Input, Select } from '../../components/ui/Field.jsx';
 import { Icon } from '../../components/ui/Icon.jsx';
@@ -49,7 +49,7 @@ export default function SecurityPolicyView() {
   const sendTest = async () => {
     try {
       const r = await api.post('/api/superadmin/wa-settings/test', { phone: testPhone });
-      toast.success(`Sent via ${r.data.data.provider} · ${r.data.data.messageId}`);
+      toast.success(`Sent via ${unwrap(r)?.provider ?? 'server'} · ${unwrap(r)?.messageId ?? 'sent'}`);
     } catch (e) { toast.error(e.message); }
   };
 

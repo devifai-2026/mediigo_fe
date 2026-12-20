@@ -205,7 +205,7 @@ function DoctorSettings({ doctorId, readOnly = false }) {
               <h2 className="text-xl font-semibold text-slate-900">{doctor.name}</h2>
               {(doctor.qualifications?.length > 0 || doctor.registration?.number) && (
                 <p className="text-xs font-medium text-mg-teal">
-                  {[doctor.qualifications?.join(', '), doctor.registration?.number && `Reg: ${doctor.registration.number}`].filter(Boolean).join(' • ')}
+                  {[asList(doctor.qualifications).join(', '), doctor.registration?.number && `Reg: ${doctor.registration.number}`].filter(Boolean).join(' • ')}
                 </p>
               )}
               <p className="text-xs text-slate-500 mt-0.5">

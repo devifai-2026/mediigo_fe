@@ -2,6 +2,20 @@ import { createContext, useContext, useState, useEffect, useCallback, useRef } f
 import { api, setAccessToken, setAuthFailureHandler, setImpersonationExpiredHandler, unwrap } from '../lib/api.js';
 import { clearAll } from '../lib/storage.js';
 
+/**
+ * A sign-in answer must carry a session. A lost or cut-off response used to
+ * be applied as if it had one, leaving user undefined and crashing the login
+ * screen on user.name. Refuse it here with a message people can act on.
+ */
+const sessionFrom = (data) => {
+  if (!data || typeof data !== 'object' || !data.accessToken || !data.user) {
+    const e = new Error('Sign-in did not complete — please try again.');
+    e.code = 'BAD_RESPONSE';
+    throw e;
+  }
+  return data;
+};
+
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
 
@@ -92,7 +106,7 @@ export function AuthProvider({ children }) {
   const requestOtp = useCallback(async (phone, purpose) => unwrap(await api.post('/api/auth/otp/request', { phone, purpose })), []);
 
   const verifyOtp = useCallback(async ({ phone, otp, name, purpose }) => {
-    const data = unwrap(await api.post('/api/auth/otp/verify', { phone, otp, name, purpose }));
+    const data = sessionFrom(unwrap(await api.post('/api/auth/otp/verify', { phone, otp, name, purpose })));
     applySession(data.accessToken, data.user);
     return data.user;
   }, [applySession]);
@@ -103,7 +117,7 @@ export function AuthProvider({ children }) {
    * registered — the page says so instead of claiming it made an account.
    */
   const signUp = useCallback(async ({ phone, otp, name, password }) => {
-    const data = unwrap(await api.post('/api/auth/otp/verify', { phone, otp, name }));
+    const data = sessionFrom(unwrap(await api.post('/api/auth/otp/verify', { phone, otp, name })));
     applySession(data.accessToken, data.user);
     let passwordSet = false;
     if (password) {
@@ -124,7 +138,8 @@ export function AuthProvider({ children }) {
     // policy. The client never holds that rule.
     // verifyPhone is the account's real number, which the OTP was issued
     // against; `phone` is only the masked copy for display.
-    if (data.requires2fa) return { requires2fa: true, phone: data.phone, verifyPhone: data.verifyPhone, purpose: data.purpose, otpLength: data.otpLength };
+    if (data?.requires2fa) return { requires2fa: true, phone: data.phone, verifyPhone: data.verifyPhone, purpose: data.purpose, otpLength: data.otpLength };
+    sessionFrom(data);
     applySession(data.accessToken, data.user);
     return { requires2fa: false, user: data.user };
   }, [applySession]);
@@ -159,7 +174,7 @@ export function AuthProvider({ children }) {
   /** Super Admin: sign in as another user, keeping the way back. */
   const impersonate = useCallback(async (userId) => {
     const admin = user;
-    const data = unwrap(await api.post(`/api/superadmin/impersonate/${userId}`));
+    const data = sessionFrom(unwrap(await api.post(`/api/superadmin/impersonate/${userId}`)));
     setAccessToken(data.accessToken);
     setImpersonationExpiredHandler(() => { exitImpersonation(); });
     setImpersonation({ admin: { id: admin?.id ?? admin?._id, name: admin?.name }, expiresAt: Date.now() + data.expiresInMinutes * 60_000 });

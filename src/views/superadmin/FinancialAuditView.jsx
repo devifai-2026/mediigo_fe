@@ -7,6 +7,8 @@ import { DateRangePicker, PRESETS, isoToday, presetOf, rangeLabel } from '../../
 import { inr, timeOf } from '../../lib/format.js';
 import { downloadCsv } from '../../lib/csv.js';
 import { asList } from '../../lib/list.js';
+import { LoadError } from '../../components/ui/LoadError.jsx';
+import { normalizeNetwork } from '../../lib/network.js';
 
 const QUICK = [
   { value: 'today', label: 'Today' },
@@ -41,8 +43,9 @@ export default function FinancialAuditView() {
     return PRESETS.find((p) => p.key === 'thisMonth').range(t);
   });
   const q = `from=${range.from}&to=${range.to}`;
-  const { data: net } = useApi(`/api/superadmin/network?${q}`);
-  const { data: petty } = useApi(`/api/superadmin/petty-cash?${q}`);
+  const { data: rawNet, error: netError, refetch: refetchNet } = useApi(`/api/superadmin/network?${q}`);
+  const net = useMemo(() => normalizeNetwork(rawNet), [rawNet]);
+  const { data: petty, error: pettyError, refetch: refetchPetty } = useApi(`/api/superadmin/petty-cash?${q}`);
   const when = rangeLabel(range);
   const t = net?.totals;
 
@@ -131,7 +134,7 @@ export default function FinancialAuditView() {
             <ExportButton onClick={exportClinics} disabled={!clinics.length} />
           </div>
         </div>
-        {!net ? <div className="h-40 animate-pulse bg-slate-50" /> : !clinics.length ? (
+        {!net ? (netError ? <LoadError error={netError} onRetry={refetchNet} /> : <div className="h-40 animate-pulse bg-slate-50" />) : !clinics.length ? (
           <EmptyNote icon="fa-hospital" title="No clinics match" />
         ) : (
           <div className="overflow-x-auto custom-scrollbar">
@@ -215,7 +218,7 @@ export default function FinancialAuditView() {
             <ExportButton onClick={exportPetty} disabled={!pettyRows.length} />
           </div>
         </div>
-        {!petty ? <div className="h-32 animate-pulse bg-slate-50" /> : !pettyRows.length ? (
+        {!petty ? (pettyError ? <LoadError error={pettyError} onRetry={refetchPetty} /> : <div className="h-32 animate-pulse bg-slate-50" />) : !pettyRows.length ? (
           <EmptyNote icon="fa-receipt" title="No petty cash in this window" hint="Expenses logged at any clinic desk appear here." />
         ) : (
           <div className="overflow-x-auto custom-scrollbar">

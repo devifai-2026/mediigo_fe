@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
-import { api } from '../../lib/api.js';
+import { api, unwrap } from '../../lib/api.js';
 import { Modal } from '../ui/Modal.jsx';
 import { Icon } from '../ui/Icon.jsx';
 import { PhotoOrFallback } from '../ui/PhotoOrFallback.jsx';
@@ -126,7 +126,7 @@ export function ClinicSheet({ clinic, choosing = false, filtered = false, onClos
     try {
       const params = new URLSearchParams({ lat: clinic.coordinates.lat, lng: clinic.coordinates.lng, radiusKm: 1 });
       const res = await api.get(`/api/doctors/nearby?${params}`);
-      const here = (asList(res.data?.data)).filter((d) => String(d.hospital?.id) === String(clinic.id));
+      const here = (asList(unwrap(res))).filter((d) => String(d.hospital?.id) === String(clinic.id));
       setAllDoctors(here.length ? here : clinic.doctors);
     } catch {
       setAllDoctors(clinic.doctors);

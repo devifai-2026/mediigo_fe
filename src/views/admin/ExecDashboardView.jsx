@@ -4,10 +4,12 @@ import { SkeletonRows } from '../../components/ui/Skeleton.jsx';
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx';
 import { Icon } from '../../components/ui/Icon.jsx';
 import { inr } from '../../lib/format.js';
+import { LoadError } from '../../components/ui/LoadError.jsx';
 
 export default function ExecDashboardView() {
-  const { data, loading } = useApi('/api/admin/dashboard');
+  const { data, loading, error, refetch } = useApi('/api/admin/dashboard');
   if (loading) return <SkeletonRows rows={5} />;
+  if (error && !data) return <LoadError error={error} onRetry={refetch} />;
   if (!data) return null;
 
   const { counts, totals, byHospital } = data;

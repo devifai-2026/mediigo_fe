@@ -112,7 +112,7 @@ export default function ExploreView() {
     api.get('/api/specialties')
       .then((res) => {
         if (!alive) return;
-        setTiles((asList(res.data?.data)).map((t) => ({
+        setTiles((asList(unwrap(res))).map((t) => ({
           label: t.tileLabel || t.name,
           value: t.name,
           img: t.photoUrl,
@@ -126,7 +126,7 @@ export default function ExploreView() {
   useEffect(() => {
     let alive = true;
     api.get('/api/doctors/cities')
-      .then((res) => { if (alive) setCities(asList(res.data?.data)); })
+      .then((res) => { if (alive) setCities(asList(unwrap(res))); })
       .catch(() => { /* the GPS option still works without this */ });
     return () => { alive = false; };
   }, []);
@@ -134,7 +134,7 @@ export default function ExploreView() {
   useEffect(() => {
     let alive = true;
     api.get('/api/doctors/specialties')
-      .then((res) => { if (alive && res.data?.data?.length) setSpecialties(res.data.data); })
+      .then((res) => { if (alive && asList(unwrap(res)).length) setSpecialties(asList(unwrap(res))); })
       .catch(() => { /* keep the fallback list */ });
     return () => { alive = false; };
   }, []);
@@ -151,7 +151,7 @@ export default function ExploreView() {
       if (specialty) params.set('specialty', specialty);
       if (search.trim()) params.set('search', search.trim());
       const res = await api.get(`/api/doctors/nearby?${params}`);
-      const found = asList(res.data.data);
+      const found = asList(unwrap(res));
       // Searching from here means this is where they are now. persist()
       // ignores a point that has not meaningfully moved, so the debounce does
       // not turn this into one write per keystroke.
@@ -227,7 +227,7 @@ export default function ExploreView() {
       try {
         const res = await api.get(`/api/doctors/suggest?q=${encodeURIComponent(term)}`);
         if (!alive) return;
-        setSuggestions(asList(res.data.data));
+        setSuggestions(asList(unwrap(res)));
         setSuggestOpen(true);
       } catch {
         // A failed suggestion is not worth a toast — the search itself still
@@ -291,7 +291,7 @@ export default function ExploreView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const useMyLocation = async () => {
+  const pickMyLocation = async () => {
     setLocOpen(false);
     setCityName(null);
     const c = await locate();
@@ -301,7 +301,7 @@ export default function ExploreView() {
   };
 
   /** Search from a city centre — no permission prompt, no dead end. */
-  const useCity = (c) => usePlace({ label: c.city, lat: c.lat, lng: c.lng });
+  const pickCity = (c) => pickPlace({ label: c.city, lat: c.lat, lng: c.lng });
 
   /**
    * Search from any picked place: a city, a locality or a pincode. A Google
@@ -312,7 +312,7 @@ export default function ExploreView() {
    * changing the radius or specialty afterwards searches from the same place
    * instead of jumping back to the GPS fix or the city centre.
    */
-  const usePlace = async (p) => {
+  const pickPlace = async (p) => {
     setLocOpen(false);
     setCityQuery('');
     locInputRef.current?.blur();
@@ -342,7 +342,7 @@ export default function ExploreView() {
         // Biased towards where the patient is, so "Sector 5" means the nearby one.
         const near = coords?.lat != null ? `&lat=${coords.lat}&lng=${coords.lng}` : '';
         const res = await api.get(`/api/doctors/places?q=${encodeURIComponent(term)}${near}`);
-        if (alive) setPlaces(asList(res.data.data));
+        if (alive) setPlaces(asList(unwrap(res)));
       } catch {
         if (alive) setPlaces([]);
       } finally {
@@ -457,7 +457,7 @@ export default function ExploreView() {
                   // with a half-typed place.
                   if (e.key === 'Enter') {
                     e.preventDefault();
-                    if (placeTyping && places[0]) usePlace(places[0]);
+                    if (placeTyping && places[0]) pickPlace(places[0]);
                   }
                 }}
                 placeholder={locOpen ? (locationLabel || 'City, area or pincode') : 'Your location'}
@@ -483,7 +483,7 @@ export default function ExploreView() {
                 <div id="explore-places" role="listbox">
                   <button
                     type="button"
-                    onMouseDown={(e) => { e.preventDefault(); locInputRef.current?.blur(); useMyLocation(); }}
+                    onMouseDown={(e) => { e.preventDefault(); locInputRef.current?.blur(); pickMyLocation(); }}
                     disabled={locating}
                     className="w-full flex items-center gap-2.5 px-3 py-3 sm:py-2.5 text-left hover:bg-slate-50 transition disabled:opacity-60"
                   >
@@ -515,7 +515,7 @@ export default function ExploreView() {
                         type="button"
                         role="option"
                         aria-selected={cityName === pl.label}
-                        onMouseDown={(e) => { e.preventDefault(); usePlace(pl); }}
+                        onMouseDown={(e) => { e.preventDefault(); pickPlace(pl); }}
                         className="w-full flex items-center gap-2.5 px-3 py-2.5 sm:py-2 text-left hover:bg-slate-50 transition"
                       >
                         <Icon name={pl.kind === 'city' ? 'building' : 'location'} className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-slate-400 shrink-0" />
@@ -533,7 +533,7 @@ export default function ExploreView() {
                       type="button"
                       role="option"
                       aria-selected={cityName === c.city}
-                      onMouseDown={(e) => { e.preventDefault(); useCity(c); }}
+                      onMouseDown={(e) => { e.preventDefault(); pickCity(c); }}
                       className={clsx(
                         'w-full flex items-center justify-between gap-2 px-3 py-2.5 sm:py-2 text-left hover:bg-slate-50 transition',
                         cityName === c.city && 'bg-mg-teal/5',
@@ -671,7 +671,7 @@ export default function ExploreView() {
               {geoStatus === 'denied'
                 ? 'Location is blocked, so distances are from Kolkata city centre. '
                 : 'Distances are from Kolkata city centre until you share your location. '}
-              <button type="button" onClick={useMyLocation} className="font-semibold underline underline-offset-2 hover:text-white">
+              <button type="button" onClick={pickMyLocation} className="font-semibold underline underline-offset-2 hover:text-white">
                 Use my location
               </button>
             </p>
@@ -809,7 +809,7 @@ export default function ExploreView() {
               what={[search.trim() && `"${search.trim()}"`, specialty].filter(Boolean).join(' in ')}
               nearestCity={biggestCity?.city ?? null}
               narrowed={radius !== 'any'}
-              onBrowseCity={() => { setSpecialty(''); setSearch(''); if (biggestCity) useCity(biggestCity); }}
+              onBrowseCity={() => { setSpecialty(''); setSearch(''); if (biggestCity) pickCity(biggestCity); }}
               onShowAll={() => { setSpecialty(''); setSearch(''); setRadius('any'); }}
             />
           )}

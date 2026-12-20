@@ -6,6 +6,8 @@
 // proxy does locally — no SameSite=None, no CORS exemption, no backend change.
 import express from 'express';
 import fs from 'node:fs';
+import http from 'node:http';
+import https from 'node:https';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createProxyMiddleware } from 'http-proxy-middleware';
@@ -41,8 +43,17 @@ app.get('/healthz', (_req, res) => {
   res.json({ ok: true, status: 'alive', uptime: Math.round(process.uptime()) });
 });
 
+// Our own agent, not Node's global one. Node 19+ keeps sockets alive by
+// default, and reusing a socket the upstream is in the middle of closing is a
+// classic source of resets. The 4s idle timeout drops sockets before the
+// upstream would (Node's default keepAliveTimeout is 5s).
+const upstreamAgent = new (API_TARGET.startsWith('https:') ? https : http).Agent({
+  keepAlive: true, keepAliveMsecs: 1000, maxSockets: 50, timeout: 4000,
+});
+
 const proxy = createProxyMiddleware({
   target: API_TARGET,
+  agent: upstreamAgent,
   changeOrigin: true,
   // app.use('/api', ...) strips the mount path before the proxy sees the
   // request, so put it back — the backend mounts its routes under /api.
@@ -63,12 +74,33 @@ const proxy = createProxyMiddleware({
       proxyReq.removeHeader('origin');
       proxyReq.removeHeader('referer');
     },
-    error: (err, _req, res) => {
-      console.error(`proxy error: ${err.message}`);
-      if (res.writeHead && !res.headersSent) {
-        res.writeHead(502, { 'Content-Type': 'application/json' });
-      }
-      res.end?.(JSON.stringify({ error: { code: 'BAD_GATEWAY', message: 'Upstream API unreachable' } }));
+    // An upstream that dies mid-response must reach the browser as a broken
+    // response, never as a clean one. Before, a reset after the 200 headers
+    // were relayed ended here with res.end(): the browser saw "200, empty
+    // body" and screens crashed on it (t?.some is not a function).
+    proxyRes: (proxyRes, req, res) => {
+      let bytes = 0;
+      proxyRes.on('data', (chunk) => { bytes += chunk.length; });
+      const broken = (why) => {
+        console.error(`proxy: upstream ${why} mid-response ${req.method} ${req.originalUrl}`);
+        res.destroy?.();
+      };
+      // 'close' before the message is complete = the upstream cut it off.
+      proxyRes.on('close', () => { if (!proxyRes.complete) broken('closed'); });
+      proxyRes.on('error', () => broken('errored'));
+      proxyRes.on('end', () => {
+        if (proxyRes.statusCode >= 200 && proxyRes.statusCode < 300 && proxyRes.statusCode !== 204 && bytes === 0) {
+          console.warn(`proxy: empty upstream ${proxyRes.statusCode} ${req.method} ${req.originalUrl}`);
+        }
+      });
+    },
+    error: (err, req, res) => {
+      console.error(`proxy error: ${err.message} ${req?.method} ${req?.originalUrl}`);
+      // Headers already went out: we cannot turn this into a 502 any more, so
+      // cut the connection rather than finish a body that never arrived.
+      if (res.headersSent) { res.destroy?.(err); return; }
+      if (res.writeHead) res.writeHead(502, { 'Content-Type': 'application/json' });
+      res.end?.(JSON.stringify({ ok: false, error: { code: 'BAD_GATEWAY', message: 'The server is busy right now — please try again in a moment.' } }));
     },
   },
 });

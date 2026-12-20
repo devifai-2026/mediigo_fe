@@ -3,6 +3,7 @@ import { DataTable } from '../../components/ui/DataTable.jsx';
 import { SkeletonRows } from '../../components/ui/Skeleton.jsx';
 import { timeOf, shortDate } from '../../lib/format.js';
 import { asList } from '../../lib/list.js';
+import { LoadError } from '../../components/ui/LoadError.jsx';
 
 const TONE = {
   HOSPITAL_DEBOARDED: 'text-rose-700 bg-rose-50 border-rose-200',
@@ -13,8 +14,9 @@ const TONE = {
 };
 
 export default function AuditView() {
-  const { data, loading } = useApi('/api/admin/audit?limit=200');
+  const { data, loading, error, refetch } = useApi('/api/admin/audit?limit=200');
   if (loading) return <SkeletonRows rows={6} />;
+  if (error && !data) return <LoadError error={error} onRetry={refetch} />;
 
   const columns = [
     { key: 'createdAt', label: 'When', render: (r) => (

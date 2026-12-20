@@ -14,7 +14,17 @@ export const useSocketEvent = (event, handler, deps = []) => {
 
   useEffect(() => {
     if (!socket || !event) return undefined;
-    const fn = (...args) => saved.current?.(...args);
+    // Every server event carries an object (see server realtime/emitters.js).
+    // Anything else is a broken message: drop it, and never let one handler
+    // throwing take the screen down with it.
+    const fn = (payload, ...rest) => {
+      if (!payload || typeof payload !== 'object') return;
+      try {
+        saved.current?.(payload, ...rest);
+      } catch (err) {
+        console.error(`socket handler for ${event} failed`, err);
+      }
+    };
     socket.on(event, fn);
     return () => socket.off(event, fn);
     // eslint-disable-next-line react-hooks/exhaustive-deps

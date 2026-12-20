@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useConfirm } from '../../context/ConfirmContext.jsx';
 import { inr } from '../../lib/format.js';
 import { get as lsGet, set as lsSet } from '../../lib/storage.js';
+import { ErrorBoundary } from '../guards/ErrorBoundary.jsx';
 
 /**
  * Super Admin console shell, in the patient portal's design: the white brand
@@ -101,6 +102,8 @@ function NavItem({ item, badges, collapsed }) {
 }
 
 export function AdminShell({ badges, headerStats, onAddClinic }) {
+  // A crash in one page keeps the navigation; moving to another page clears it.
+  const { pathname } = useLocation();
   const { user, logout } = useAuth();
   const confirm = useConfirm();
   // Remembered per browser so the console opens the way you left it.
@@ -237,7 +240,7 @@ export function AdminShell({ badges, headerStats, onAddClinic }) {
         </aside>
 
         <main className="flex-1 overflow-y-auto custom-scrollbar p-4 lg:p-8 space-y-6">
-          <Outlet />
+          <ErrorBoundary resetKey={pathname}><Outlet /></ErrorBoundary>
         </main>
       </div>
     </div>

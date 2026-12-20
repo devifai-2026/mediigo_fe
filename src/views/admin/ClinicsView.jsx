@@ -3,7 +3,7 @@ import { useApi } from '../../hooks/useApi.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useConfirm } from '../../context/ConfirmContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { api } from '../../lib/api.js';
+import { api, unwrap } from '../../lib/api.js';
 import { DataTable } from '../../components/ui/DataTable.jsx';
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -43,10 +43,10 @@ export default function ClinicsView() {
         toast.success(`${hospital.name} reactivated — doctors must reopen bookings themselves`);
       } else if (type === 'deboard') {
         const r = await api.post(`/api/admin/hospitals/${hospital._id}/deboard`, { reason, force });
-        if (r.data?.data?.requiresSuperAdmin) {
+        if (unwrap(r)?.requiresSuperAdmin) {
           toast.warn('Deboard requested — a Super Admin must confirm this permanently');
         } else {
-          const i = r.data?.data?.impact;
+          const i = unwrap(r)?.impact;
           toast.success(`${hospital.name} deboarded · ${i.tokensSkipped} tokens released, ${i.standeesReclaimed} standees reclaimed`);
         }
       }
@@ -165,7 +165,7 @@ export default function ClinicsView() {
                   {inFlight.inFlightTokens} patient{inFlight.inFlightTokens === 1 ? ' is' : 's are'} still in today's queue
                 </p>
                 <p className="mt-1 text-[11px]">
-                  Tokens {inFlight.tokenNumbers?.join(', ')}. Deboarding now will release them.
+                  Tokens {asList(inFlight.tokenNumbers).join(', ')}. Deboarding now will release them.
                 </p>
               </div>
             )}

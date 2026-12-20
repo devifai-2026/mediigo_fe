@@ -137,7 +137,7 @@ export function PhotoGallery({ photos, startId, onClose, onRemoved }) {
   const panelRef = useRef(null);
   const thumbsRef = useRef(null);
   const touchX = useRef(null);
-  const start = photos?.find((p) => p.id === startId);
+  const start = asList(photos).find((p) => p.id === startId);
   const [kind, setKind] = useState(start?.kind ?? 'PRESCRIPTION');
   const [currentId, setCurrentId] = useState(startId);
   const [lastIndex, setLastIndex] = useState(0);

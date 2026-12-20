@@ -98,7 +98,7 @@ export default function ReceptionQueueView() {
     return <EmptyState icon="users" title="No doctors at this clinic yet" hint="Ask your district admin to add doctors." />;
   }
 
-  const current = s?.tokens?.find((t) => t.status === 'IN_CHAMBER');
+  const current = asList(s?.tokens).find((t) => t.status === 'IN_CHAMBER');
   const bookingOpen = Boolean(s?.session?.isBookingOpen);
 
   return (

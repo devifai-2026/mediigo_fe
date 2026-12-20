@@ -70,7 +70,7 @@ api.interceptors.response.use(
     const original = error.config;
     const status = error.response?.status;
 
-    if (status !== 401 || original?._retried || original?.url?.includes('/api/auth/')) {
+    if (status !== 401 || original?._retried || original?.url?.includes('/api/auth/')) { // list-ok: url is a string
       return Promise.reject(normalizeError(error));
     }
 

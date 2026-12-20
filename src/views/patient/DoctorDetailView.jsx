@@ -385,7 +385,7 @@ export default function DoctorDetailView() {
     const params = new URLSearchParams({ lat, lng, radiusKm: 25, specialty: d.specialty });
     api.get(`/api/doctors/nearby?${params}`)
       .then((res) => {
-        if (alive) setOthers((asList(res.data?.data)).filter((x) => x.doctorId !== doctorId).slice(0, 6));
+        if (alive) setOthers((asList(unwrap(res))).filter((x) => x.doctorId !== doctorId).slice(0, 6));
       })
       .catch(() => {});
     return () => { alive = false; };

@@ -9,6 +9,7 @@ import { AddLeadModal, LogVisitModal, OUTCOMES } from '../../components/agent/Le
 import { DayAgenda, FollowUpCalendar, dayKey, followUpEvents } from '../../components/agent/FollowUpCalendar.jsx';
 import { APPROVAL } from './approvalStatus.js';
 import { asList } from '../../lib/list.js';
+import { LoadError } from '../../components/ui/LoadError.jsx';
 
 const STAGE = {
   NEW: { label: 'New', tone: 'slate' },
@@ -163,7 +164,7 @@ const FILTERS = [
  */
 export default function AgentFollowUpsView() {
   const toast = useToast();
-  const { data, loading, setData } = useApi('/api/onboarding/leads');
+  const { data, loading, error, refetch, setData } = useApi('/api/onboarding/leads');
   const [filter, setFilter] = useState('DUE');
   const [q, setQ] = useState('');
   const [adding, setAdding] = useState(false);
@@ -274,6 +275,8 @@ export default function AgentFollowUpsView() {
             </div>
           )}
         </div>
+      ) : error && !data ? (
+        <LoadError error={error} onRetry={refetch} />
       ) : loading && !data ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {[0, 1].map((i) => <div key={i} className="h-48 rounded-xl bg-white border border-slate-200 animate-pulse" />)}
