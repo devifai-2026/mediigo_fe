@@ -186,10 +186,10 @@ export default function StaffView() {
         value={filter}
         onChange={setFilter}
         options={[
-          { value: 'ALL', label: 'All', count: staff?.length },
-          { value: ROLES.EXEC_ADMIN, label: 'Executive Managers', count: staff?.filter((u) => u.role === ROLES.EXEC_ADMIN).length },
-          { value: ROLES.FIELD_AGENT, label: 'Field Agents', count: staff?.filter((u) => u.role === ROLES.FIELD_AGENT).length },
-          { value: ROLES.RECEPTIONIST, label: 'Front Desk', count: staff?.filter((u) => u.role === ROLES.RECEPTIONIST).length },
+          { value: 'ALL', label: 'All', count: asList(staff).length },
+          { value: ROLES.EXEC_ADMIN, label: 'Executive Managers', count: asList(staff).filter((u) => u.role === ROLES.EXEC_ADMIN).length },
+          { value: ROLES.FIELD_AGENT, label: 'Field Agents', count: asList(staff).filter((u) => u.role === ROLES.FIELD_AGENT).length },
+          { value: ROLES.RECEPTIONIST, label: 'Front Desk', count: asList(staff).filter((u) => u.role === ROLES.RECEPTIONIST).length },
         ]}
       />
 
