@@ -28,6 +28,8 @@ const CORE = [
   { to: '/super/reviews', icon: 'fa-star', label: 'Reviews' },
   { to: '/super/agents', icon: 'fa-users-gear', label: 'Field Agents', badge: 'agents' },
   { to: '/super/enquiries', icon: 'fa-inbox', label: 'Clinic Enquiries' },
+  { to: '/super/lead-scraper', icon: 'fa-magnifying-glass-location', label: 'Lead Scraper' },
+  { to: '/super/crm', icon: 'fa-table-columns', label: 'Lead CRM', badge: 'crmNew' },
   { to: '/super/executives', icon: 'fa-user-tie', label: 'Executive Managers' },
   { to: '/super/staff', icon: 'fa-id-badge', label: 'Staff Administration' },
   { to: '/super/approvals', icon: 'fa-check-double', label: 'Master Approvals', badge: 'pending' },
@@ -47,11 +49,12 @@ const BADGE_CLASS = {
   agents: 'bg-white/15 text-white',
   pending: 'bg-amber-400 text-amber-950',
   unreadTickets: 'bg-rose-500 text-white',
+  crmNew: 'bg-sky-400 text-sky-950',
 };
 
 // Badges that signal something needing attention: shown only when non-zero,
 // so a quiet day does not read as an alarm.
-const ALERT_BADGES = new Set(['pending', 'unreadTickets']);
+const ALERT_BADGES = new Set(['pending', 'unreadTickets', 'crmNew']);
 
 function NavItem({ item, badges, collapsed }) {
   const value = item.badge ? badges?.[item.badge] : null;

@@ -70,6 +70,8 @@ import ComplaintsView from './views/superadmin/ComplaintsView.jsx';
 import SecurityPolicyView from './views/superadmin/SecurityPolicyView.jsx';
 import PaymentGatewayView from './views/superadmin/PaymentGatewayView.jsx';
 import EnquiriesView from './views/superadmin/EnquiriesView.jsx';
+import LeadScraperView from './views/superadmin/LeadScraperView.jsx';
+import LeadCrmView from './views/superadmin/LeadCrmView.jsx';
 
 import DisplayView from './views/public/DisplayView.jsx';
 import TrackTokenView from './views/public/TrackTokenView.jsx';
@@ -326,6 +328,8 @@ export default function App() {
         <Route path="/super/security" element={<SecurityPolicyView />} />
         <Route path="/super/payments" element={<PaymentGatewayView />} />
         <Route path="/super/enquiries" element={<EnquiriesView />} />
+        <Route path="/super/lead-scraper" element={<LeadScraperView />} />
+        <Route path="/super/crm" element={<LeadCrmView />} />
       </Route>
 
       <Route path="*" element={<NotFoundView />} />

@@ -14,6 +14,12 @@ export function AdminConsoleProvider({ children }) {
   const { data, loading, error, refetch } = useApi('/api/superadmin/console');
   // Unread tickets drive the sidebar badge on Issue Tracker.
   const { data: tickets, refetch: refetchTickets } = useApi('/api/tickets/summary');
+  // Leads waiting in New on the Lead CRM board.
+  const { data: crm, refetch: refetchCrm } = useApi('/api/leads/crm/summary');
+  useEffect(() => {
+    const id = setInterval(() => refetchCrm(), 60000);
+    return () => clearInterval(id);
+  }, [refetchCrm]);
   // Who is consulting and how many are waiting, network-wide. Polled, because
   // HQ watches it rather than acting on it, and a socket room per clinic for
   // the whole network would be a lot of traffic for a glance.
@@ -75,6 +81,7 @@ export function AdminConsoleProvider({ children }) {
         agents: agents.length,
         pending: pendingApprovals,
         unreadTickets: tickets?.unread ?? 0,
+        crmNew: crm?.new ?? 0,
         liveWaiting: live?.totals?.patientsWaiting ?? 0,
       },
       refetchTickets,
@@ -83,7 +90,7 @@ export function AdminConsoleProvider({ children }) {
       refetchLive,
       headerStats: { totalRevenue: grandTotal, online: online.length, approved: approved.length },
     };
-  }, [data, loading, error, refetch, tickets, live, liveLoading, refetchLive]);
+  }, [data, loading, error, refetch, tickets, crm, live, liveLoading, refetchLive]);
 
   return <AdminConsoleContext.Provider value={value}>{children}</AdminConsoleContext.Provider>;
 }
